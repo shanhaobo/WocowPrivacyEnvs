@@ -1,0 +1,23 @@
+node_modules/
+dist/
+dist-electron/
+release/
+coverage/
+.vite/
+.tsup/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local development data can contain host identifiers or proxy credentials.
+/userData/
+/presets.json
+/settings.json
+/snapshot.json
+/audit-log.json
