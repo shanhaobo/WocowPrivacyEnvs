@@ -1,6 +1,8 @@
 # WocowPrivacyEnvs
 
-面向 **Windows 11** 的桌面级系统环境隐私与地理防泄露控制台。配合代理/VPN 使用，专门用于阻断**运行在本地的可执行程序（EXE / Electron / CLI / 浏览器）**从操作系统、无线硬件或网络层探测到机器的真实地理位置。
+面向 **Windows 11** 的桌面级系统环境隐私与地理防泄露控制台（**Tauri v2 + Rust 原生单文件便携版**）。配合代理/VPN 使用，专门用于阻断**运行在本地的可执行程序（EXE / Electron / CLI / 浏览器）**从操作系统、无线硬件或网络层探测到机器的真实地理位置。
+
+- **极致轻量单文件便携**：由 Electron 迁移至 **Tauri v2 (Rust + 系统自带 Edge WebView2)**，内置全部 PowerShell 桥接脚本、注册表清单与紧急恢复脚本，无需安装与启动解压，单文件便携 `.exe` 体积仅 **~4–5 MB**（相较 Electron 缩减 95%+），双击毫秒级启动。
 
 ---
 
@@ -23,7 +25,7 @@
 - **Windows 遥测与云同步加固**：关闭 `DiagTrack` / `dmwappushservice`、广告 ID、位置历史记录、剪贴板云同步与在线语音识别。
 - **双模式泄露风险审计**
   - **本地程序视角自检（100% 离线）**：通过内联 Win32 API 实测当前可见 Wi-Fi BSSID 数量（`WlanGetNetworkBssList`）、`GetACP()` 代码页、时区、GeoID、物理网卡公网 IPv6 与国内 DNS、服务及防火墙状态，输出 0–100 风险评分与逐项一键修复。
-  - **出口 IP & DNS 一致性检测（仅手动触发）**：绝不后台静默外联，支持系统代理、直连或自定义 HTTP/SOCKS5 代理（凭据自动脱敏），比对出口归属地/时区与本机配置，支持**按当前出口 IP 一键对齐**。
+  - **出口 IP & DNS 一致性检测（仅手动触发）**：绝不后台静默外联，支持系统代理（原生 WinHTTP 解析）、直连或自定义 HTTP/SOCKS5 代理（凭据通过 Windows DPAPI 加密且自动脱敏），比对出口归属地/时区与本机配置，支持**按当前出口 IP 一键对齐**。
 
 ### 3. 防火墙「双开关」防直连体系
 针对「**强制指定应用只能走本地代理、严禁通过物理网卡直连外网**」的场景，防火墙页提供两个独立开关（可单独开启，也可叠加）：
@@ -44,34 +46,25 @@
 ## 安装、开发与单文件打包
 
 ### 环境要求
-- Windows 11（64 位）
-- Node.js 24+ 与 npm
+- Windows 10/11（64 位，内置 Edge WebView2 运行时）
+- Node.js 22+ 与 npm
+- Rust（stable MSVC 工具链）
 - 系统自带 Windows PowerShell 5.1
 
 ### 安装依赖
 ```powershell
-npm ci
-```
-
-若下载 Electron 二进制文件时需要走本机代理，先配置好代理环境变量并开启 `NODE_USE_ENV_PROXY=1`：
-
-```powershell
-$env:HTTP_PROXY = 'http://127.0.0.1:10808'
-$env:HTTPS_PROXY = 'http://127.0.0.1:10808'
-$env:NODE_USE_ENV_PROXY = '1'
-npm ci
-node node_modules/electron/install.js
+npm install
 ```
 
 ### 常用命令
 
 | 命令 | 说明 |
 | --- | --- |
-| `npm run dev` | 启动 Vite 开发服务器（端口 `5173`）并拉起 Electron 窗口 |
+| `npm run dev` | 启动 Vite 开发服务器（端口 `5173`）并拉起 Tauri 原生窗口 |
 | `npm run typecheck` | 运行 TypeScript 严格类型检查 |
-| `npm run build` | 编译主进程、预加载脚本与前端资源至 `dist-electron/` 与 `dist/` |
-| `npm run pack` | 生成免安装目录版 `release/win-unpacked/` |
-| `npm run dist` | 构建**单个独立便携可执行文件** `release/WocowPrivacyEnvs-<version>-x64.exe`（自动清理中间目录，自带管理员提权清单与 Wocow 盾牌图标） |
+| `npm run build` | 编译前端资源至 `dist/` 并构建 Rust/Tauri 后端 |
+| `npm test` | 运行 Rust 后端全套自动化单元测试（`cargo test`） |
+| `npm run dist` | 构建**单个独立便携可执行文件** `release/WocowPrivacyEnvs-<version>-x64.exe`（LTO + 体积优化 + strip，内置 UAC 管理员清单与 Wocow 盾牌图标） |
 
 > 点击窗口右上角关闭按钮后程序会最小化驻留到系统托盘；如需完全退出，请右键托盘图标选择「退出 WocowPrivacyEnvs」。
 
@@ -79,9 +72,9 @@ node node_modules/electron/install.js
 
 ## 权限、快照与防断网安全机制
 
-- **权限管理**：普通权限下可运行离线自检与查看状态；修改系统配置、快照还原与防火墙操作需管理员权限。开发模式可通过顶部横幅一键「以管理员身份重启」，单文件打包版双击时自动请求管理员权限。
+- **权限管理**：普通权限下可运行离线自检与查看状态；修改系统配置、快照还原与防火墙操作需管理员权限。开发模式可通过顶部横幅一键「以管理员身份重启」，单文件打包版内置 `requireAdministrator` 清单，双击时自动请求管理员权限。
 - **首次修改前自动备份原始快照**：在执行任何写入操作前，程序会先完整采集本机原始状态（时区、GeoID、区域格式、语言与输入法、系统代码页、相关服务与注册表键值、物理网卡 DNS/IPv6/NetBIOS/Wi-Fi 配置、蓝牙及防火墙默认策略）并持久化到 `%APPDATA%\WocowPrivacyEnvs\snapshot.json`。随时可在「快照与还原日志」一键完全还原。
-- **15 秒防断网自动回滚**：开启「全局出站护盾」后主进程启动 15 秒倒计时，超时未确认或退出应用均会自动撤销护盾规则并恢复默认出站允许。
+- **15 秒防断网自动回滚**：开启「全局出站护盾」后 Rust 后端启动 15 秒倒计时，超时未确认或退出应用均会自动撤销护盾规则并恢复默认出站允许。
 - **独立紧急恢复脚本**：可在防火墙页将 `emergency-recover.bat` 与 `emergency-recover.ps1` 一键导出到桌面（两者需保持在同一目录）。极端断网情况下右键以管理员身份运行 `emergency-recover.bat`，即可立即清除 `WocowPrivacyEnvs_Shield` 和 `WocowPrivacyEnvs_ForceProxy` 全部规则、恢复默认出站允许，并按提示重新启用被禁用的物理网卡。
 
 ---
@@ -89,31 +82,31 @@ node node_modules/electron/install.js
 ## 目录结构
 
 ```text
-├── electron/               # Electron 主进程、预加载脚本、托盘与核心业务服务
-│   ├── main.ts
-│   ├── preload.ts
-│   ├── tray.ts
-│   └── services/           # privacyEngine / psRunner / store / audit / exitIpChecker / validation
-├── scripts/ps/             # Windows PowerShell 与内联 C# Win32 P/Invoke 桥接脚本
-├── resources/              # 应用图标（icon.ico / icon.png）与独立紧急恢复脚本
-├── src/                    # React + TypeScript + Tailwind 安全控制台界面
-│   ├── shared/             # 共享类型契约、内置预设与 GeoID/时区映射表
-│   ├── components/         # 通用组件、预设编辑、进程快选、一键扫描导入与 15 秒确认弹窗
-│   └── pages/              # 总览 / 泄露自检审计 / 模块细项 / 防火墙护盾 / 快照与日志
-└── tests/                  # 后端单元测试、托盘测试与真实 Electron 三模式冒烟测试
+├── src-tauri/              # Tauri v2 + Rust 原生后端（托盘、验证、DPAPI、WinHTTP、状态机与测试）
+│   ├── Cargo.toml
+│   ├── tauri.conf.json
+│   ├── build.rs            # 图标与 Release UAC 管理员清单嵌入
+│   └── src/                # lib / commands / privacy_engine / store / audit / exit_ip / ps_runner / tray / validation / geo_data / presets / paths / models
+├── scripts/ps/             # Windows PowerShell 与内联 C# Win32 P/Invoke 桥接脚本（编译期内嵌）
+├── resources/              # 应用图标（icon.ico / icon.png）与独立紧急恢复脚本（编译期内嵌）
+└── src/                    # React + TypeScript + Tailwind 安全控制台界面
+    ├── tauriBridge.ts      # Tauri IPC 与事件桥接（挂载 window.wocow）
+    ├── shared/             # 共享类型契约、内置预设与 GeoID/时区映射表
+    ├── components/         # 通用组件、预设编辑、进程快选、一键扫描导入与 15 秒确认弹窗
+    └── pages/              # 总览 / 泄露自检审计 / 模块细项 / 防火墙护盾 / 快照与日志
 ```
 
 ---
 
 ## 自动化测试
 
-运行测试前请先关闭占用了 `5173` 端口的开发服务器。所有测试均在隔离临时目录运行，仅调用只读系统接口，**不会改动本机真实配置或用户数据**：
+所有测试均在隔离临时目录运行，默认使用 mock 执行器，**不会改动本机真实配置或用户数据**：
 
 ```powershell
 npm run typecheck
-npm run build
+npm test
+
+# 可选：额外运行真实 Windows 离线审计只读测试
 $env:WOCOW_TEST_AUDIT = '1'
-node tests/backend.test.cjs
-node tests/tray.test.cjs
-node tests/electron-smoke.test.cjs
+npm test
 ```

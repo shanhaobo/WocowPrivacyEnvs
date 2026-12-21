@@ -1,0 +1,37 @@
+[package]
+name = "wocow-privacy-envs"
+version = "2.0.1"
+description = "Windows 环境隐私控制台 / Windows environment privacy console"
+authors = ["Wocow"]
+edition = "2021"
+
+[lib]
+name = "wocow_privacy_envs_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "WocowPrivacyEnvs"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "image-ico"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "process", "io-util"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["clock"] }
+base64 = "0.22"
+rfd = "0.15"
+dirs = "5"
+url = "2"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

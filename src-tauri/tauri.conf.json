@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "WocowPrivacyEnvs",
+  "version": "2.0.1",
+  "identifier": "com.wocow.privacyenvs",
+  "build": {
+    "beforeDevCommand": "npm run dev:vite",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeBuildCommand": "npm run build:renderer",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "WocowPrivacyEnvs — Windows 环境隐私控制台",
+        "width": 1180,
+        "height": 800,
+        "minWidth": 860,
+        "minHeight": 600,
+        "visible": false,
+        "resizable": true,
+        "center": true,
+        "backgroundColor": "#090e16"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../resources/icon.ico",
+      "../resources/icon.png"
+    ]
+  }
+}

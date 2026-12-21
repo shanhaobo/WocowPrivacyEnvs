@@ -6,9 +6,9 @@ import {
 } from './shared/types'
 
 export type Toast = { id: number, message: string, tone: 'good' | 'warn' | 'bad' }
-const api = window.wocow
 
 export function useConsoleState() {
+  const api = window.wocow
   const [settings, setSettings] = useState(createDefaultSettings)
   const [ready, setReady] = useState(false)
   const [isAdmin, setAdmin] = useState<boolean>()

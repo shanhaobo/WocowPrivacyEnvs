@@ -28,6 +28,14 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
       - name: Install dependencies
         run: npm ci
 
@@ -47,11 +55,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Build Electron main & renderer
+      - name: Build frontend & Tauri backend
         run: npm run build
 
-      - name: Run backend unit tests
-        run: node tests/backend.test.cjs
-
-      - name: Run tray unit tests
-        run: node tests/tray.test.cjs
+      - name: Run Rust automated tests
+        run: npm test

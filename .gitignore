@@ -1,10 +1,8 @@
 node_modules/
 dist/
-dist-electron/
 release/
 coverage/
 .vite/
-.tsup/
 *.tsbuildinfo
 *.log
 .env
@@ -14,6 +12,10 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
 
 # Local development data can contain host identifiers or proxy credentials.
 /userData/

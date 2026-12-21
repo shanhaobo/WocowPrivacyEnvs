@@ -1,44 +1,36 @@
 {
   "name": "wocow-privacy-envs",
-  "version": "1.1.1",
+  "version": "2.0.1",
   "private": true,
   "productName": "WocowPrivacyEnvs",
   "description": "Windows 环境隐私控制台 / Windows environment privacy console",
   "author": "Wocow",
   "type": "module",
-  "main": "dist-electron/main.cjs",
   "scripts": {
-    "dev": "npm run build:main && concurrently --kill-others --success first --names vite,electron \"vite\" \"wait-on --timeout 60000 http-get://127.0.0.1:5173/ && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
-    "build:main": "tsup electron/main.ts electron/preload.ts --tsconfig tsconfig.node.json --format cjs --platform node --target node22 --external electron --out-dir dist-electron --clean",
+    "dev:vite": "vite",
+    "dev": "tauri dev",
     "build:renderer": "vite build",
-    "build": "npm run build:main && npm run build:renderer",
+    "build": "npm run build:renderer && cargo build --manifest-path src-tauri/Cargo.toml",
     "typecheck": "tsc --noEmit",
-    "test:backend": "node --test tests/backend.test.cjs",
-    "pack": "npm run build && electron-builder --dir",
-    "dist": "npm run build && electron-builder --win portable && node -e \"const fs=require('fs');for(const p of ['release/win-unpacked','release/builder-debug.yml','release/builder-effective-config.yaml'])fs.rmSync(p,{recursive:true,force:true})\""
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "dist": "tauri build --no-bundle && node -e \"const fs=require('fs');const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));fs.mkdirSync('release',{recursive:true});fs.copyFileSync('src-tauri/target/release/WocowPrivacyEnvs.exe',`release/WocowPrivacyEnvs-${pkg.version}-x64.exe`)\""
   },
   "dependencies": {
-    "joi": "^18.3.2",
+    "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@electron/asar": "^3.4.1",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^24.0.0",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.21",
-    "concurrently": "^9.2.1",
-    "cross-env": "^10.1.0",
-    "electron": "^43.0.0",
-    "electron-builder": "^26.0.12",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
-    "tsup": "^8.5.0",
     "typescript": "~5.9.3",
-    "vite": "~6.4.0",
-    "wait-on": "^9.0.0"
+    "vite": "~6.4.0"
   }
 }
